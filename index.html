@@ -18,7 +18,7 @@ h2{font-size:26px;letter-spacing:-.7px;margin:0}.sub{color:var(--muted);margin:4
 <div class="app">
 <header class="top">
  <div class="brand"><div class="logo">DT</div><div><h1>Daily Tracker</h1><p>Make today count.</p></div></div>
- <div class="top-actions"><div class="status"><span class="dot" id="syncDot"></span><span id="syncText">Mode lokal · belum terhubung ke cloud</span></div><button class="btn" id="settingsBtn">⚙ Pengaturan</button></div>
+ <div class="top-actions"><div class="status"><span class="dot" id="syncDot"></span><span id="syncText">Mode lokal · belum terhubung ke cloud</span></div><button class="btn" id="settingsBtn" type="button" onclick="document.getElementById('settingsModal').style.display='grid'">⚙ Pengaturan</button></div>
 </header>
 <main>
  <h2 id="greeting">Selamat datang.</h2><p class="sub" id="todayLabel"></p>
@@ -47,7 +47,7 @@ h2{font-size:26px;letter-spacing:-.7px;margin:0}.sub{color:var(--muted);margin:4
 </main>
 </div>
 <div class="modal-back" id="settingsModal"><div class="modal">
- <div class="section-head"><h3>Pengaturan cloud</h3><button class="delete" id="closeSettings" aria-label="Tutup">×</button></div>
+ <div class="section-head"><h3>Pengaturan cloud</h3><button class="delete" id="closeSettings" type="button" aria-label="Tutup" onclick="document.getElementById('settingsModal').style.display='none'">×</button></div>
  <p>Gunakan proyek Supabase milikmu agar data bisa disinkronkan antara HP dan laptop. Buat proyek, jalankan SQL pada file README, lalu isi detail di bawah.</p>
  <label>Supabase Project URL</label><input class="field" id="supabaseUrl" placeholder="https://xxxx.supabase.co">
  <label>Supabase anon / publishable key</label><input class="field" id="supabaseKey" placeholder="sb_publishable_... atau anon key">
@@ -107,7 +107,7 @@ async function updateTask(id,patch){tasks=tasks.map(t=>t.id===id?{...t,...patch}
 async function deleteTask(id){tasks=tasks.filter(t=>t.id!==id);saveLocal();render();if(cloudReady&&session){const {error}=await supabase.from('daily_tasks').delete().eq('id',id);if(error)toast('Gagal menghapus dari cloud: '+error.message)}}
 $('taskForm').onsubmit=async e=>{e.preventDefault();const title=$('taskInput').value.trim();if(!title)return;const t={id:crypto.randomUUID(),title,time:$('taskTime').value,category:$('taskCategory').value,done:false,date:dateNow};tasks.push(t);saveLocal();render();$('taskInput').value='';$('taskTime').value='';if(cloudReady&&session)await pushTask(t)};
 $('dailyNote').oninput=()=>{note=$('dailyNote').value;saveLocal();$('noteStatus').textContent='Tersimpan di perangkat ini.'};
-$('settingsBtn').onclick=()=>$('settingsModal').style.display='grid';$('closeSettings').onclick=()=>$('settingsModal').style.display='none';
+$('settingsBtn').addEventListener('click',()=>{$('settingsModal').style.display='grid';});$('closeSettings').addEventListener('click',()=>{$('settingsModal').style.display='none';});$('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))$('settingsModal').style.display='none'});
 $('saveCloud').onclick=async()=>{const url=$('supabaseUrl').value.trim(),key=$('supabaseKey').value.trim();if(!url||!key){toast('Isi URL dan key Supabase terlebih dahulu.');return}localStorage.setItem('dt_cloud_config',JSON.stringify({url,key}));await initCloud();};
 async function initCloud(){
  const c=JSON.parse(localStorage.getItem('dt_cloud_config')||'{}');if(!c.url||!c.key||!window.supabase){$('cloudHelp').textContent='Belum terhubung. Periksa URL, key, dan koneksi internet.';return}
